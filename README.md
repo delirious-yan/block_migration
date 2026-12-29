@@ -15,7 +15,13 @@ PowerShell 7.2 or newer is required. Open the app with your normal Windows accou
 ## Manage storage
 
 - **Storage → Scan storage** shows the Windows locations of Downloads, Desktop, Documents, Pictures, Music and Videos. It also ranks folders in Local, Roaming and LocalLow AppData by visible file size. Sort by size, filter by area or search by folder name.
-- For Downloads and other local personal folders, select **Prepare move check** before opening **Folder properties → Location → Move**. Windows applies the new location and prompts about moving existing files. Then select **Verify move** in Gojira. It reads the current Windows path and compares the original relative paths, file content and named NTFS streams against the saved checklist. Scan storage again to refresh the sizes. OneDrive-backed folders link to the OneDrive relocation procedure.
+- For Downloads and other local personal folders:
+  1. Select **Prepare move check** in Gojira.
+  2. Open **Folder properties → Location → Move**. Windows applies the new location and prompts about moving existing files.
+  3. Select **Verify move** in Gojira. It reads the current Windows path and compares the original relative paths, file content and named NTFS streams against the saved checklist.
+  4. Scan storage again to refresh the sizes.
+
+  OneDrive-backed folders link to the OneDrive relocation procedure.
 - Folder checks are read-only for the selected folder and persist locally under `%LOCALAPPDATA%\GojiraMigration\FolderChecks`. They require local folders on fixed NTFS drives and report unsupported links or offline entries. The check excludes the hidden, system-marked root `desktop.ini` that Windows can rewrite during redirection. The result checks content and location. Use Windows to manage permission inheritance and folder relocation itself.
 - AppData rows link to supported controls or guidance where available, including browser cache settings, NVIDIA shader-cache limits, and Windows package and storage settings. These actions open the corresponding Windows window, folder or vendor guide and leave the decision to the person using Gojira.
 - Sizes are logical file sizes. Linked, offline and unreadable items are skipped and counted. Browser and driver cache rows drill into the parent vendor folders, so those rows overlap. The AppData total comes from its three root scans.
@@ -41,7 +47,10 @@ Risk classifications reflect observed evidence. Review the app's updater, helper
 2. Run **Dry run**. Review the proposed source and destination and close each app and its helpers. The dry run probes file access and capacity and writes no journal or destination data.
 3. Select **Migrate selected queue**, then approve the specific queue. Gojira rechecks the inventory and capacity. Every application has a separate persistent transaction with a shared batch ID.
 4. Gojira copies and verifies the tree, renames the original to a sibling backup and validates the junction at the original path. It verifies SHA-256, file sizes, timestamps, attributes, owner, group and access control. Migration refuses nested reparse points, hard links, named streams and unsupported storage attributes. Production copies also request auditing metadata. [Microsoft Robocopy documentation](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy)
-5. Open the app through its usual shortcut and check settings and expected behavior. Close the app and record the launch via **Recovery and Rollback → Verify launch**. Reclaim space only after you have verified launch, reviewed the transaction and confirmed backup removal. If app content changes, Gojira keeps the backup when it can no longer verify the original and destination match.
+5. Verify the migrated application before reclaiming space:
+   - Open the app through its usual shortcut. Check its settings and expected behavior.
+   - Close the app. Record the launch via **Recovery and Rollback → Verify launch**.
+   - Review the transaction. Reclaim space only after you verify the launch and confirm backup removal. If app content changes and Gojira can no longer verify that the original matches the destination, Gojira keeps the backup.
 6. Use **Roll back selected** or **Roll back batch** to restore the original layout. If the live copy changed, rollback stages and verifies a current copy before replacing the junction. It retains the destination and any unused backup for inspection.
 
 The journal is stored under `%LOCALAPPDATA%\GojiraMigration\Journal`. Reopen Gojira after an interruption and select the unfinished transaction in **Recovery and Rollback**. Keep both original volume identities mounted with their recorded letters. If unexpected paths, changed data or locks make automatic recovery unsafe, Gojira reports the blocker and preserves available copies. Windows components, security software and protected shared directories stay outside the migration flow.
